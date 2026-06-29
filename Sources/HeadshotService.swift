@@ -49,7 +49,8 @@ struct OnDeviceHeadshotService: HeadshotGenerating {
         let request = VNGeneratePersonSegmentationRequest()
         request.qualityLevel = .accurate
         request.outputPixelFormat = kCVPixelFormatType_OneComponent8
-        try VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+        // Person segmentation requires the Neural Engine (unavailable on Simulator).
+        try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
         guard let mask = request.results?.first?.pixelBuffer else { throw HeadshotError.noPerson }
         var maskImage = CIImage(cvPixelBuffer: mask)
         maskImage = maskImage.transformed(by: CGAffineTransform(

@@ -41,3 +41,26 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Automatic
+
+  AIHeadshotGeneratorTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+      - path: Sources/HeadshotService.swift
+    settings:
+      base:
+        PRODUCT_NAME: AIHeadshotGeneratorTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.zubeid.aiheadshotgenerator.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+
+schemes:
+  Tests:
+    build:
+      targets:
+        AIHeadshotGeneratorTests: [test]
+    test:
+      targets:
+        - AIHeadshotGeneratorTests
