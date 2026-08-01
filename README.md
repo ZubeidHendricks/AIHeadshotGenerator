@@ -41,3 +41,10 @@ Once your GitHub secrets are set, trigger the **TestFlight** workflow (or push a
 bundle install
 bundle exec fastlane beta
 ```
+
+## Engagement (see ../PLAYBOOK.md)
+
+Variable reward (pattern 5, max-2-mechanics rule): each generated headshot is
+revealed with a spring scale+opacity animation and a "Best shot" flourish, with
+a success haptic when the first result per selfie lands. Anticipation, not loss
+aversion — no streaks, points, or badges.

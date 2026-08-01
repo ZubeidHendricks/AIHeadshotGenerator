@@ -17,6 +17,10 @@ struct ContentView: View {
     @State private var style: HeadshotStyle = .all[0]
     @State private var isProcessing = false
     @State private var errorText: String?
+    // Variable reward (../PLAYBOOK.md, pattern 5): reveal each result with a
+    // spring scale+opacity, celebrate the first shot per selfie with a haptic.
+    @State private var resultRevealed = false
+    @State private var hasCelebrated = false
 
     var body: some View {
         NavigationStack {
@@ -50,6 +54,17 @@ struct ContentView: View {
             if let outputImage {
                 Image(uiImage: outputImage).resizable().scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .scaleEffect(resultRevealed ? 1 : 0.9)
+                    .opacity(resultRevealed ? 1 : 0)
+                    .overlay(alignment: .top) {
+                        if resultRevealed {
+                            Label("Best shot", systemImage: "sparkles")
+                                .font(.caption.bold())
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .padding(.top, 10)
+                        }
+                    }
             } else if let inputImage {
                 Image(uiImage: inputImage).resizable().scaledToFit()
                     .clipShape(RoundedRectangle(cornerRadius: 18))
@@ -139,6 +154,8 @@ struct ContentView: View {
         if let data = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: data) {
             inputImage = img
             outputImage = nil
+            resultRevealed = false
+            hasCelebrated = false
         } else {
             errorText = "Couldn't load that photo."
         }
@@ -149,7 +166,18 @@ struct ContentView: View {
         isProcessing = true; errorText = nil
         defer { isProcessing = false }
         do {
+            resultRevealed = false
             outputImage = try await service.generate(from: inputImage, style: style)
+            // Progressive reveal; success haptic when the best shot lands
+            // (../PLAYBOOK.md, pattern 5 — anticipation, not loss aversion).
+            withAnimation(.spring(duration: 0.55).delay(0.15), completionCriteria: .logicallyComplete) {
+                resultRevealed = true
+            } completion: {
+                if !hasCelebrated {
+                    hasCelebrated = true
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                }
+            }
         } catch HeadshotError.noPerson {
             errorText = "No person detected — try a clear selfie."
         } catch {
